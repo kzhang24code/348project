@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Report — Library Manager{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📊 Book Report</h1>
+</div>
+
+<!-- Filter Form -->
+<div class="card">
+    <h3 style="margin-bottom: 1rem;">Filter Books</h3>
+    <form method="GET" action="{{ url_for('report') }}">
+        <div class="filter-form">
+            <!-- Dynamic dropdown: populated from genres table -->
+            <div class="form-group">
+                <label for="genre_id">Genre</label>
+                <select id="genre_id" name="genre_id" class="form-control">
+                    <option value="">All Genres</option>
+                    {% for genre in genres %}
+                    <option value="{{ genre.id }}" {{ 'selected' if selected_genre == genre.id|string }}>
+                        {{ genre.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Dynamic dropdown: populated from authors table -->
+            <div class="form-group">
+                <label for="author_id">Author</label>
+                <select id="author_id" name="author_id" class="form-control">
+                    <option value="">All Authors</option>
+                    {% for author in authors %}
+                    <option value="{{ author.id }}" {{ 'selected' if selected_author == author.id|string }}>
+                        {{ author.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="year_min">Year From</label>
+                <input type="number" id="year_min" name="year_min" class="form-control"
+                       value="{{ selected_year_min or '' }}" placeholder="e.g. 1900">
+            </div>
+
+            <div class="form-group">
+                <label for="year_max">Year To</label>
+                <input type="number" id="year_max" name="year_max" class="form-control"
+                       value="{{ selected_year_max or '' }}" placeholder="e.g. 2025">
+            </div>
+
+            <div class="form-group">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Apply Filters</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Statistics -->
+{% if stats %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-value">{{ stats.total_books }}</span>
+        <span class="stat-label">Total Books</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-value">{{ stats.avg_pages }}</span>
+        <span class="stat-label">Avg. Pages</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-value">{{ stats.min_year or '—' }}</span>
+        <span class="stat-label">Earliest Year</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-value">{{ stats.max_year or '—' }}</span>
+        <span class="stat-label">Latest Year</span>
+    </div>
+</div>
+{% endif %}
+
+<!-- Results Table -->
+<div class="card">
+    <h3 style="margin-bottom: 1rem;">Results</h3>
+    {% if books %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Author</th>
+                    <th>Genre</th>
+                    <th>Year</th>
+                    <th>Pages</th>
+                    <th>ISBN</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for book in books %}
+                <tr>
+                    <td><strong>{{ book.title }}</strong></td>
+                    <td>{{ book.author.name }}</td>
+                    <td>{{ book.genre.name }}</td>
+                    <td>{{ book.publication_year or '—' }}</td>
+                    <td>{{ book.pages or '—' }}</td>
+                    <td>{{ book.isbn or '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="icon">🔍</div>
+        <p>No books match your filters.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

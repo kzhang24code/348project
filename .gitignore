@@ -1,0 +1,25 @@
+# Virtual environment
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Instance folder (SQLite DB)
+instance/
+
+# Large media files
+*.mov
+
+# PDFs (assignment docs)
+*.pdf
+
+# Logs
+logs.txt
+
+# macOS
+.DS_Store
+
+# Google Cloud
+.gcloudignore

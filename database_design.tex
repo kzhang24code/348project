@@ -1,0 +1,146 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+
+\hypersetup{colorlinks=true, linkcolor=blue, urlcolor=blue}
+
+\title{CS348 Project --- Database Design}
+\author{Ken Zhang}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Overview}
+
+This document describes the database design for the \textbf{Library Book Manager} application.
+The application uses a relational database (SQLite) with three tables connected by foreign key relationships.
+
+\section{Entity-Relationship Summary}
+
+\begin{itemize}
+    \item An \textbf{Author} can write many \textbf{Books} (one-to-many).
+    \item A \textbf{Genre} can contain many \textbf{Books} (one-to-many).
+    \item Each \textbf{Book} belongs to exactly one \textbf{Author} and one \textbf{Genre}.
+\end{itemize}
+
+\section{Table Definitions}
+
+%-----------------------------------------------------------
+\subsection{Authors}
+%-----------------------------------------------------------
+
+Stores information about book authors.
+
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+\textbf{Column} & \textbf{Type} & \textbf{Constraints} & \textbf{Description} \\
+\midrule
+\texttt{id}         & INTEGER & PRIMARY KEY, AUTOINCREMENT & Unique author identifier \\
+\texttt{name}       & TEXT    & NOT NULL                   & Author's full name \\
+\texttt{birth\_year} & INTEGER &                            & Author's year of birth \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}[nosep]
+    \item \textbf{Primary Key:} \texttt{id}
+\end{itemize}
+
+%-----------------------------------------------------------
+\subsection{Genres}
+%-----------------------------------------------------------
+
+Stores book genre/category names.
+
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+\textbf{Column} & \textbf{Type} & \textbf{Constraints} & \textbf{Description} \\
+\midrule
+\texttt{id}   & INTEGER & PRIMARY KEY, AUTOINCREMENT & Unique genre identifier \\
+\texttt{name} & TEXT    & NOT NULL, UNIQUE           & Genre name \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}[nosep]
+    \item \textbf{Primary Key:} \texttt{id}
+\end{itemize}
+
+%-----------------------------------------------------------
+\subsection{Books}
+%-----------------------------------------------------------
+
+The main table storing book records. Each book references an author and a genre.
+
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+\textbf{Column} & \textbf{Type} & \textbf{Constraints} & \textbf{Description} \\
+\midrule
+\texttt{id}                & INTEGER   & PRIMARY KEY, AUTOINCREMENT          & Unique book identifier \\
+\texttt{title}             & TEXT      & NOT NULL                            & Book title \\
+\texttt{author\_id}        & INTEGER   & NOT NULL, FK $\to$ \texttt{authors(id)} & Reference to author \\
+\texttt{genre\_id}         & INTEGER   & NOT NULL, FK $\to$ \texttt{genres(id)}  & Reference to genre \\
+\texttt{publication\_year} & INTEGER   &                                     & Year of publication \\
+\texttt{pages}             & INTEGER   &                                     & Number of pages \\
+\texttt{isbn}              & TEXT      & UNIQUE                              & ISBN identifier \\
+\texttt{created\_at}       & TIMESTAMP & DEFAULT CURRENT\_TIMESTAMP          & Record creation time \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}[nosep]
+    \item \textbf{Primary Key:} \texttt{id}
+    \item \textbf{Foreign Key:} \texttt{author\_id} $\to$ \texttt{authors(id)}
+    \item \textbf{Foreign Key:} \texttt{genre\_id} $\to$ \texttt{genres(id)}
+\end{itemize}
+
+\section{Foreign Key Relationships}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{Child Table} & \textbf{Foreign Key Column} & \textbf{References} \\
+\midrule
+\texttt{books} & \texttt{author\_id} & \texttt{authors(id)} \\
+\texttt{books} & \texttt{genre\_id}  & \texttt{genres(id)} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{SQL Schema}
+
+\begin{verbatim}
+CREATE TABLE authors (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    name       TEXT    NOT NULL,
+    birth_year INTEGER
+);
+
+CREATE TABLE genres (
+    id   INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT    NOT NULL UNIQUE
+);
+
+CREATE TABLE books (
+    id               INTEGER   PRIMARY KEY AUTOINCREMENT,
+    title            TEXT      NOT NULL,
+    author_id        INTEGER   NOT NULL,
+    genre_id         INTEGER   NOT NULL,
+    publication_year INTEGER,
+    pages            INTEGER,
+    isbn             TEXT      UNIQUE,
+    created_at       TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (author_id) REFERENCES authors(id),
+    FOREIGN KEY (genre_id)  REFERENCES genres(id)
+);
+\end{verbatim}
+
+\end{document}

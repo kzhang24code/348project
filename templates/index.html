@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Library Manager — Home{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>📚 Library Book Manager</h1>
+    <p>A CS348 database-backed application for managing your book collection.</p>
+
+    <div class="feature-grid">
+        <a href="{{ url_for('books_list') }}" class="feature-card">
+            <div class="icon">📖</div>
+            <h3>Manage Books</h3>
+            <p>Add, edit, and delete books. Assign authors and genres.</p>
+        </a>
+        <a href="{{ url_for('authors_list') }}" class="feature-card">
+            <div class="icon">✍️</div>
+            <h3>Manage Authors</h3>
+            <p>Maintain your catalog of authors.</p>
+        </a>
+        <a href="{{ url_for('report') }}" class="feature-card">
+            <div class="icon">📊</div>
+            <h3>Reports</h3>
+            <p>Filter books and view statistics on your collection.</p>
+        </a>
+    </div>
+</div>
+{% endblock %}

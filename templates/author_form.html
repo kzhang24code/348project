@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if author else 'Add' }} Author — Library Manager{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{{ 'Edit' if author else 'Add New' }} Author</h1>
+</div>
+
+<div class="card">
+    <form method="POST">
+        <div class="form-group">
+            <label for="name">Name *</label>
+            <input type="text" id="name" name="name" class="form-control"
+                   value="{{ author.name if author else '' }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="birth_year">Birth Year</label>
+            <input type="number" id="birth_year" name="birth_year" class="form-control"
+                   value="{{ author.birth_year if author and author.birth_year else '' }}"
+                   min="1000" max="2099">
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-success">{{ 'Update' if author else 'Add' }} Author</button>
+            <a href="{{ url_for('authors_list') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
